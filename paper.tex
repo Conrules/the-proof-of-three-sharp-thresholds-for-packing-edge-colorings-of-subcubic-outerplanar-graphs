@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=24mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,float,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The Proof of Three Sharp Thresholds for Packing Edge-Colorings of Subcubic Outerplanar Graphs},
+  pdfauthor={Chengshuo Qiao, Zhijun Lu, Qirui Ying}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\numberwithin{equation}{section}
+\renewcommand{\refname}{References}
+\newcommand{\Oclass}{\mathcal{O}}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\cutoff}[1]{\left[#1\right]_T}
+\newcommand{\kprime}{k_2'}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{tocdepth}{2}
+\title{The Proof of Three Sharp Thresholds for Packing\\
+  Edge-Colorings of Subcubic Outerplanar Graphs}
+\author{Chengshuo Qiao\textsuperscript{a,1}, Zhijun Lu\textsuperscript{a,1},
+  Qirui Ying\textsuperscript{a,1}\\[0.3em]
+  {\small\textsuperscript{a}School of Mathematics and Statistics, Shandong University, Weihai, 264209, Shandong, China}}
+\date{}
+
+\begin{document}
+\maketitle
+\begingroup
+  \renewcommand{\thefootnote}{\arabic{footnote}}
+  \footnotetext[1]{Chengshuo Qiao, Zhijun Lu and Qirui Ying contributed equally to this work.}
+\endgroup
+
+\begin{abstract}
+In 2024, Li, Li and Liu posed three problems about how far apart edges of one color can be
+required to lie in packing edge-colorings of subcubic outerplanar graphs when the other color
+classes are matchings or induced matchings. In this paper, we solve all three problems. In each
+case we determine the largest integer \(r\) for which distinct edges of the distinguished color can
+be required to have line-graph distance greater than \(r\). With one matching and four induced
+matchings for the other colors, the answer is \(5\). With two matchings and two induced matchings,
+the answer is \(4\) for all subcubic outerplanar graphs and \(5\) for the 2-connected members of this
+class. We obtain the colorings by cutting along bridges and chords and checking by computer
+which colors and distances are possible when the pieces are joined. For each of the three bounds
+we construct a graph in the corresponding class that rules out \(r+1\).
+
+\smallskip
+\noindent\textit{Keywords:} Packing edge-coloring, subcubic graph, outerplanar graph
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction}
+\subsection{Preliminaries}
+All graphs are finite and simple. A graph is subcubic if its maximum degree is at most three.
+It is outerplanar if it has a plane embedding in which every vertex is incident with the outer
+face. A graph with a fixed such embedding is an outerplane graph. The line graph \(L(G)\) has
+one vertex for each edge of \(G\), with adjacency when the two edges share an endpoint. Write
+\(\delta_G(e,f)\) for the distance in \(L(G)\), taking distance to be infinite between different components.
+
+For a sequence \(S=(s_1,\ldots,s_t)\), an \(S\)-packing edge-coloring is a map \(c:E(G)\to\{1,\ldots,t\}\)
+such that
+\[
+  e\ne f,\ c(e)=c(f)=i \implies \delta_G(e,f)>s_i.
+\]
+The edges of one color with parameter one form a matching. Those of a color with parameter
+two form an induced matching. An exponent in \(S\) records how many colors have the indicated
+parameter, and a color class may be empty.
+
+A 2-connected graph has at least three vertices and remains connected after the deletion of
+any one vertex.
+
+\subsection{The Three Questions of Li, Li and Liu}
+In 2024, Li, Li and Liu~\cite{li-li-liu} considered a packing edge-coloring in which all but one of the colors
+have prescribed parameters one or two. They asked how much separation one can guarantee
+between distinct edges of the remaining color. Let \(\Oclass\) denote the class of subcubic outerplanar
+graphs, and let \(\Oclass_2\) denote its 2-connected members. For each row of Table~\ref{tab:thresholds}, the threshold
+is the largest integer \(r\) such that every graph in the indicated class admits a coloring with the
+indicated parameters. Li, Li and Liu also reported a proof that \(\kprime\ge4\) without giving its details.
+
+\begin{table}[H]
+\centering
+\caption{The three thresholds and the bounds proved by Li, Li and Liu~\cite{li-li-liu}.}
+\label{tab:thresholds}
+\begin{tabular}{cccc}
+\toprule
+Threshold & Graph class & Color parameters & Previous bounds\\
+\midrule
+\(k_1\) & \(\Oclass\)   & \((1,2^4,r)\)   & \(3\le k_1\le6\)\\
+\(k_2\) & \(\Oclass\)   & \((1^2,2^2,r)\) & \(3\le k_2\le4\)\\
+\(\kprime\) & \(\Oclass_2\) & \((1^2,2^2,r)\) & \(3\le\kprime\le11\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this paper, we determine all three thresholds.
+
+\begin{theorem}\label{thm:main}
+The thresholds in Table~\ref{tab:thresholds} satisfy
+\[
+ k_1=5,\qquad k_2=4,\qquad \kprime=5.
+\]
+\end{theorem}
+
+In particular, with two matching colors and two induced-matching colors, 2-connectivity
+increases the separation that can be guaranteed for the remaining color by exactly one.
+
+\section{The Method of the Proof}
+A coloring can cease to be legal when two parts of an outerplane graph are joined. Even two
+edges in the same part may then be linked by a shorter path through the other part. We use
+the bridges and outer boundary of each block to decompose the graph into pieces with one or
+two boundary edges. At each boundary edge we keep the colors needed to check distances one
+and two. For the distinguished color we keep additional distances. When two boundary edges
+are present, we also keep the minimum sum of their distances to two distinct internal edges of
+the distinguished color. This quantity detects a path between old edges that leaves the piece
+through one boundary edge and returns through the other.
+
+The first two lower bounds use a decomposition that allows bridges. For the third, the outer
+boundary is a single cycle. We open this cycle at a vertex of degree two and impose a separate
+test when it is closed. The same distance rules apply to both decompositions. To prove that
+every graph can be colored, we exhibit finite families of possible boundary states and verify
+closure under every permitted operation. To prove sharpness we instead test the colorings of
+three individual graphs directly on their edge sets.
+
+\section{Decompositions of Subcubic Outerplanar Graphs}\label{sec:decomposition}
+\subsection{The Decomposition Along Bridges and Chords}
+We now describe the open graphs used in the decomposition. A port is an unjoined edge
+end based at a vertex. For edge-distance calculations, realize it provisionally by an edge to its
+own new leaf. Gluing two ports deletes their provisional leaves and joins their base vertices by
+a real edge. All ports are ordered. Different operands of an operation use disjoint vertex sets.
+
+\begin{lemma}\label{lem:bridges}
+Every connected subcubic outerplanar graph with an edge is a subgraph of a graph
+obtained by completing a one-port piece with a leaf. Here the elementary one-port leaf is a single
+vertex carrying one port. The one-port pieces have type \(\mathsf{R}\). Their construction uses a leaf with
+one port and the following operations.
+\begin{enumerate}
+  \item \(\op{Attach}(\mathsf{R})\) joins the port of its operand to a new vertex carrying two outgoing ports at that
+        vertex. This is an atom of type \(\mathsf{A}\).
+  \item \(\op{Fork}(\mathsf{R},\mathsf{R})\) joins both operands to a new vertex with one outgoing port. Its output has type
+        \(\mathsf{R}\).
+  \item \(\op{Join}(X,Y)\) glues the right port of \(X\) to the left port of \(Y\). The other two ports are the
+        output in left-to-right order. For the lower-bound grammar, \(X\) is any two-port piece and
+        \(Y\) is an atom, of type \(\mathsf{A}\) or \(\mathsf{C}\). The output has type \(\mathsf{P}\).
+  \item \(\op{Wrap}(X)\) adds two new vertices to the ends of a two-port piece. Each new vertex has an
+        outgoing port, an edge joined to the corresponding old port, and an edge to the other new
+        vertex. The result is a chord atom of type \(\mathsf{C}\).
+  \item \(\op{Cap}(X)\) joins the two ports of \(X\) to a new vertex, which has one outgoing port. The two
+        ports must be based at distinct vertices, so \(X\) has type \(\mathsf{C}\) or \(\mathsf{P}\). The output has type \(\mathsf{R}\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In an outerplane embedding of a block containing a cycle, the outer boundary is a
+Hamilton cycle. Its chords form a noncrossing matching by the degree bound. Such a block has
+at least two vertices of degree two within the block. For a chordless block this is immediate. For
+a block with a chord \(xy\), its two open boundary arcs each contain a vertex uncovered by chords.
+Indeed, chord ends on either such arc can be matched only within that arc. A noncrossing
+perfect matching on a nonempty linear interval has a matched pair in consecutive positions,
+as seen by choosing a pair with the fewest intervening positions. Such a pair would be an
+outer-cycle edge. Both arcs are nonempty since \(xy\) is a chord.
+
+Two cyclic blocks cannot meet at a vertex of a subcubic graph. Contracting each cyclic block
+produces a tree, with the remaining edges corresponding to bridges. A terminal contracted block
+has at most one vertex incident with a bridge leaving that block. Since the block has two vertices
+of block degree two, at least one of them has degree two in the entire graph. A terminal vertex
+outside these blocks is a leaf. When the graph consists of a single block, the same degree-two
+argument applies directly. Thus a component with an edge has a leaf or a degree-two vertex.
+Adjoin a leaf to each degree-two vertex. This keeps the graph subcubic and outerplanar and
+leaves only degrees one and three. Choose a leaf of the augmented graph, remove it and retain
+its edge as the parent port.
+
+Read the augmented graph away from this parent port along the bridges. A leaf gives the
+one-port base, and a vertex with two child bridges gives a fork. On entering a cyclic block, the
+entry vertex has block degree two. Cut its outer cycle at that vertex. The remaining vertices
+are linearly ordered, and chord intervals in this order are disjoint or nested. Each maximal
+chord interval is a wrapped atom. Apply the same construction to the interior of an interval.
+Each vertex outside the chord intervals uses its remaining degree for a bridge to a child one-port
+piece and gives an attached atom. Read every sequence of atoms by appending one atom at a
+time. The entry vertex then caps the sequence. This yields the required expression by recursion
+on the bridge tree and the chord nesting.
+\end{proof}
+
+For a two-port piece let its span be the distance between its port bases plus one, capped
+at three. An attached atom has span one, a wrapped atom has span two, and joining adds
+spans before capping at three. There are thus five certificate classes \(\mathsf{R},\mathsf{A},\mathsf{C},\mathsf{P}_2,\mathsf{P}_3\). For a joined
+piece the subscript is its span. The type and span together specify which operands are legal.
+Completing the final one-port piece by its deleted leaf preserves its edge distances. Restriction
+to the original graph can only increase distances between retained edges. Components can be
+colored separately.
+
+Conversely, the same description gives an outerplane embedding for any valid expression. A
+join connects two consecutive pieces along their outer paths. A wrap extends that path at both
+ends and draws the new chord over its interior. A cap completes a cycle at the current outer
+path. Branches meet a block only along bridges, so they can be embedded in its exterior. Every
+two-port piece of type \(\mathsf{C}\) or \(\mathsf{P}\) has distinct bases. All these gluing operations create simple graphs
+and respect the degree bound, provided each operand is a disjoint copy. The wrap operation
+preserves the order of the two ends, as shown in Figure~\ref{fig:wrap}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw (-3.7,0)--(-0.63,0) (0.63,0)--(3.7,0);
+  \draw (-0.63,-0.39) rectangle (0.63,0.39) node[midway] {\(X\)};
+  \draw (-2.58,0) .. controls (-0.87,1.58) and (0.87,1.58) .. (2.58,0);
+  \node[above] at (0,1.16) {chord \(uv\)};
+  \foreach \x/\lab in {-2.58/u,-0.63/a,0.63/b,2.58/v} {
+    \fill (\x,0) circle (1.8pt);
+    \node[below] at (\x,-0.39) {\(\lab\)};
+  }
+  \foreach \x in {-3.7,3.7} {\draw[fill=white] (\x,0) circle (1.8pt);}
+\end{tikzpicture}
+\caption{Wrapping a piece \(X\) with distinct port bases \(a,b\). The old ports become \(au,bv\).
+The curved edge is the new chord. The open circles are temporary leaves at the two output ports.}
+\label{fig:wrap}
+\end{figure}
+
+\subsection{Opening a 2-Connected Graph}
+The decomposition simplifies when the graph consists of a single cyclic block. Write \(\op{Point}\)
+for a single vertex with two ordered ports and \(\op{Close}(X)\) for the graph obtained by joining the
+two ports of \(X\) to one new vertex of degree two. The two bases of \(X\) must be distinct.
+
+\begin{lemma}\label{lem:two-connected}
+Every graph in \(\Oclass_2\) is \(\op{Close}(X)\) for a piece \(X\) built from \(\op{Point}\) by \(\op{Join}\) and \(\op{Wrap}\).
+In each join we may require the right operand to be a point or a wrapped piece.
+\end{lemma}
+
+\begin{proof}
+The outer boundary is a Hamilton cycle, and its chords form a noncrossing matching.
+As proved in Lemma~\ref{lem:bridges}, some cycle vertex \(v\) is incident with no chord. Deleting \(v\) leaves a
+linear order on the other vertices. Each maximal chord interval consists of its two ends and a
+nonempty sequence of vertices between them. Its ends and its recursively constructed interior
+form a wrapped piece. Every vertex outside these maximal intervals is a point. Concatenating
+the resulting atoms in their order gives \(X\). Its two bases were the two distinct neighbors of \(v\),
+and closing them at \(v\) gives the original graph.
+\end{proof}
+
+Here the atoms of type \(\mathsf{A}\) are points. The other types and spans are as above. Every point
+has a spanning path consisting of its single vertex. A join concatenates the two spanning paths,
+and a wrap adds a new first and a new last vertex. Closing a nonpoint piece therefore gives
+a Hamilton cycle. The chord intervals remain disjoint or nested, so the constructed graph is
+outerplanar as well as 2-connected.
+
+\input{transfer}
+\input{certificates}
+\input{verification}
+
+\end{document}

@@ -1,0 +1,150 @@
+\section{The Universal Coloring Bounds}
+
+\subsection{Encoding the Three Finite Families}
+Number the colors consecutively starting at zero, with matching colors first, ordinary
+induced-matching colors next, and \(\rho\) last. Number each possible port label \((c,I)\) in increasing
+order of \(c\), then of \(\sum_{j\in I}2^j\), where \(c\in I\) and \(|I|\le3\). For an alphabet of six colors there are
+\(6(1+5+10)=96\) such labels. For five colors there are \(5(1+4+6)=55\). Write \(L\) for the label
+count. A pair with label indices \(i,j\) has code \(iL+j\). Before storing the spectrum, replace the
+incidence set at each port by the designated color together with the colors in its intersection
+with \(H\). The omitted matching colors do not enter \eqref{eq:incidence}. Use the smallest resulting code
+under simultaneous permutations of the matching colors and of the ordinary induced-matching
+colors. The group has order \(24\) for \(k_1\) and order \(4\) for \(k_2\) and \(\kprime\). The four fields \((d,a_1,a_2,b)\)
+are the digits of an integer in base \(T+1\), most significant field first. For one port we encode
+\((0,a_1,T,T)\). Thus each representative is specified by its label codes and the corresponding
+metric integers.
+
+In the two classes allowing bridges, the elementary one-port piece has no real edge. Each
+color \(c\) therefore gives a legal state with incidence set \(\{c\}\) and nearest distance \(T\) before applying
+\eqref{eq:clip}. For the 2-connected class, the elementary point has two provisional edges of different
+colors on one vertex. Their distance is one and there are no real edges, so the initial metric
+fields are \((1,T,T,T)\).
+
+\subsection{Verification for Each Palette and Graph Class}
+\begin{table}[H]
+\centering
+\caption{Representative spectra and required checks for the three lower bounds. Each elementary piece is checked separately.}
+\label{tab:spectra}
+\begin{tabular}{lrrr@{\hspace{1.5em}}lrrr}
+\toprule
+ & \multicolumn{3}{c}{Number of spectra} & & \multicolumn{3}{c}{Number of checks}\\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+Class & \(k_1\) & \(k_2\) & \(\kprime\) & Operation & \(k_1\) & \(k_2\) & \(\kprime\)\\
+\midrule
+\(\mathsf{R}\)   & 5       & 5       & 0    & Attach & 5       & 5         & 0\\
+\(\mathsf{A}\)   & 3       & 4       & 1    & Fork   & 25      & 25        & 0\\
+\(\mathsf{C}\)   & 11      & 165     & 44   & Join   & 1,386   & 679,380   & 21,780\\
+\(\mathsf{P}_2\) & 9       & 9       & 1    & Wrap   & 99      & 4,020     & 484\\
+\(\mathsf{P}_3\) & 76      & 3,842   & 438  & Cap    & 96      & 4,016     & 0\\
+                &         &         &      & Close  & 0       & 0         & 483\\
+\midrule
+Total           & 104     & 4,025   & 484  & Total  & 1,611   & 687,446   & 22,747\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(k_1,k_2,\kprime\), respectively, use \(r=5,4,5\) and the palettes in Table~\ref{tab:thresholds}. To form a join, choose
+any two-port representative on the left and an atom on the right. For example, the second
+column of spectra contains \(4+165+9+3842=4020\) choices on the left and \(4+165=169\) on
+the right, giving \(4020\cdot169=679380\) checks. Any two-port piece can be wrapped. A cap or a
+degree-two closure needs distinct bases, which excludes precisely the class \(\mathsf{A}\). The five one-port
+representatives in each of the first two columns give five attachments and \(5^2\) ordered forks. This
+accounts for every permitted tuple of representatives. The computations allow triangles and
+have no restriction on the number of chords.
+
+\begin{theorem}\label{thm:colorings}
+Every graph in \(\Oclass\) admits both a \((1,2^4,5)\)-packing edge-coloring and a \((1^2,2^2,4)\)-
+packing edge-coloring. Every graph in \(\Oclass_2\) admits a \((1^2,2^2,5)\)-packing edge-coloring.
+\end{theorem}
+
+\begin{proof}
+The three files in Section~\ref{sec:verification} specify the representatives, including their states. For
+each file the verifier first checks that the elementary piece realizes a representative. For each
+join, wrap, attachment, fork or cap in the applicable column, it computes the spectrum of the
+output by the rules of Lemma~\ref{lem:transfer} and checks that it supplies a representative in the output
+class. Every such test in Table~\ref{tab:spectra} succeeds. In the third column each of the \(483\) nonpoint
+representatives also has a state passing \eqref{eq:incidence} and \eqref{eq:close-old}--\eqref{eq:close-second}.
+
+For each of the first two palettes, construct the one-port expression for a component of \(G\)
+by Lemma~\ref{lem:bridges}. By Lemma~\ref{lem:closure} it realizes a nonempty representative. Choose a coloring
+for any state in that representative. On completing its port with a leaf, the provisional edge
+becomes the corresponding real edge and all its distances are preserved. Restriction to the
+original component can only increase distances between retained edges. Doing this on each
+component containing an edge proves both assertions for \(\Oclass\).
+
+For \(G\in\Oclass_2\), write \(G=\op{Close}(X)\) by Lemma~\ref{lem:two-connected}. The piece \(X\) has distinct bases and
+realizes a representative by Lemma~\ref{lem:closure}. Choose a state of that representative that passes
+the degree-two closure test. A coloring realizing this state extends over the restored vertex by
+\eqref{eq:close-old}--\eqref{eq:close-second}, as required.
+\end{proof}
+
+\section{Obstructions at the Next Separation}
+Li, Li and Liu~\cite{li-li-liu} already exhibited a graph in \(\Oclass\) without a \((1^2,2^2,5)\)-packing edge-coloring.
+We give witnesses for all three upper bounds using the operations of Section~\ref{sec:decomposition}. For constructing
+a witness we allow either operand of a join to be a two-port piece. Its geometric definition is
+unchanged. Write \(\op{Leaf}\) for the one-port elementary vertex and \(\op{Point}\) for the two-port elementary
+vertex. Each operand in the following tables is a separate copy, even if its index appears twice
+in one expression. The indices start again at zero in each table.
+
+The pair \((n_i,m_i)\) records the real vertices and edges of \(X_i\), excluding provisional leaves and
+their edges. Both elementary vertices have pair \((1,0)\). Relative to the sum of the operand
+pairs, attach, fork, join, wrap and cap add \((1,1),(1,2),(0,1),(2,3),(1,2)\), respectively. For the
+first two witnesses complete the last one-port piece by a leaf, adding one vertex and one edge.
+For the third use a degree-two closure, adding one vertex and two edges. The tables specify
+the entire graphs. The embedding argument of Section~\ref{sec:decomposition} shows that the first two graphs are
+subcubic and outerplanar, and the spanning cycle of the third also shows that it is 2-connected.
+
+\input{obstruction-tables}
+
+\subsection{Testing the Three Graphs Directly}
+Expand each expression from left to right and index the real edges in the order they are
+formed. At a wrap with old bases \(a,b\) and new vertices \(u,v\), append \(ua,bv,uv\). At a fork, a cap
+or a degree-two closure, append the two edges in operand or port order. This fixes the indexing
+used for the Boolean tests below.
+
+For each edge \(e\) and each color \(i\), introduce a Boolean variable \(x_{e,i}\). The following clauses
+describe the coloring problem at the larger separation exactly. Write \(s_i\) for the parameter of
+color \(i\).
+\[
+\begin{array}{ll}
+ \displaystyle\bigvee_i x_{e,i} & \text{for each edge \(e\),}\\
+ \neg x_{e,i}\vee\neg x_{e,j} & \text{for each \(e\) and \(i<j\),}\\
+ \neg x_{e,i}\vee\neg x_{f,i} & \text{for each \(e<f\) with \(\delta_G(e,f)\le s_i\).}
+\end{array}
+\]
+The first two sets of clauses choose one color for each edge. The third excludes exactly the
+conflicting pairs for that color. Compute these pairs by breadth-first search in the line graph
+from each edge, stopping after the largest \(s_i\) layers.
+
+In the finite check, colors are indexed from zero in the order of the palette. For the first
+twelve edges, indexed \(j=0,\ldots,11\), add the clause
+\[
+ \neg x_{j,i}\vee\bigvee_{0\le h<j}x_{h,i-1}
+\]
+whenever consecutive colors \(i-1,i\) have equal parameters. The empty disjunction is false. To
+see that the clauses preserve satisfiability, rename colors with the same parameter in the order
+of their first occurrence and place unused colors last. No assignment to the underlying graph is
+lost up to such a permutation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+A coloring of any of the three graphs with the parameters in Table~\ref{tab:boolean}
+would give a satisfying assignment to its formula, after permuting colors with equal parameters.
+The three formulas are unsatisfiable under the direct tests specified in Section~\ref{sec:verification}. Each graph
+therefore excludes the next integer for its own class. Increasing the last parameter only removes
+legal colorings, so \(k_1\le5\), \(k_2\le4\) and \(\kprime\le5\). The reverse inequalities follow from Theorem~\ref{thm:colorings}.
+\end{proof}
+
+\begin{table}[H]
+\centering
+\caption{Graph sizes and Boolean formulas for the three upper bounds.}
+\label{tab:boolean}
+\begin{tabular}{crrrrc}
+\toprule
+Parameters & Vertices & Edges & Variables & Clauses & Result\\
+\midrule
+\((1,2^4,6)\)   & 1,448 & 2,079 & 12,474 & 114,344 & UNSAT\\
+\((1^2,2^2,5)\) & 1,046 & 1,495 & 7,475  & 58,400  & UNSAT\\
+\((1^2,2^2,6)\) & 773   & 1,110 & 5,550  & 54,852  & UNSAT\\
+\bottomrule
+\end{tabular}
+\end{table}

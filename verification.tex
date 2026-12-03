@@ -1,0 +1,51 @@
+\section{Computational Verification}\label{sec:verification}
+For each universal bound, use the subdirectory of \path{verification/} named in Table~\ref{tab:inputs}.
+From that subdirectory run the command \texttt{node} \path{verify_outerplanar_distance_cutoffs.mjs}
+followed by the indicated file name. The program uses the standard Node.js libraries. It checks
+coverage of the initial piece, all transitions in the corresponding column of Table~\ref{tab:spectra}, and any
+required terminal closures. The second input contains 91,519 boundary states, counted with
+multiplicity across its 4,025 spectra. A full run for this case is recorded in \path{k2/closure-replay.json}
+relative to \path{verification/}.
+
+\begin{table}[H]
+\centering
+\caption{Inputs to the boundary-state verifiers.}
+\label{tab:inputs}
+\begin{tabular}{lll}
+\toprule
+Threshold & Subdirectory & Input file\\
+\midrule
+\(k_1\)      & \path{k1/}       & \path{k1_cutoff5_certificate.json}\\
+\(k_2\)      & \path{k2/}       & \path{k2_bitset_certificate.json}\\
+\(\kprime\)  & \path{k2-prime/} & \path{k2prime_tight_dist5_certificate.json}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the obstructions, run \texttt{python} \path{verify_packing_obstructions.py} from \path{verification/}, with
+argument \path{k1}, \path{k2} or \path{k2-prime}. The script expands the corresponding table, checks
+the vertex and edge counts at every operation and generates the clauses of Section~6.1. It
+calls PicoSAT through pycosat version~0.6.6. The numbers of variables and clauses and the
+results are given in Table~\ref{tab:boolean}. For a separate check of the last two obstructions, run their
+respective Node.js verifiers with \path{--verify-term} \path{--must-fail} on \path{k2_cutoff5_trimmed.json}
+and \path{k2prime_dist6_dag_trimmed.json}. With exact incidence sets and the uniform cutoff \(T\),
+these two runs give no final coloring state.
+
+\section*{Acknowledgement}
+This research was supported in part by the Youth Student Fundamental Research Funds of
+Shandong University.
+
+\section*{Declaration on the Use of Generative AI}
+We used ChatGPT to assist with the exploration of some proof strategies and calculations
+and with auxiliary tasks, including improving the organization and clarity of the manuscript
+and addressing some possible inconsistencies or gaps.
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{1}
+\bibitem{li-li-liu} S. Li, Y. Li, and X. Liu,
+Packing edge-colorings of subcubic outerplanar graphs,
+\emph{Discrete Applied Mathematics} \textbf{391} (2026), 68--82.
+\href{https://doi.org/10.1016/j.dam.2026.04.033}{doi:10.1016/j.dam.2026.04.033}.
+Preprint (2024), \href{https://arxiv.org/abs/2411.05720v2}{arXiv:2411.05720v2}.
+\end{thebibliography}

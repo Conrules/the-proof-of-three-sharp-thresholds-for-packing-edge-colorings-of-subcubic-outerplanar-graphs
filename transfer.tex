@@ -1,0 +1,227 @@
+\section{Combining Color and Distance Information}\label{sec:transfer}
+
+\subsection{Colors at the Boundary}
+Let \(M\) be the set of matching colors, \(I\) the set of ordinary induced-matching colors, and \(\rho\)
+the distinguished color. Throughout the transfer its distance parameter \(r\) is at least two. Put
+\(H=I\cup\{\rho\}\). In a proper edge-coloring (incident edges have distinct colors) of an open piece,
+let \(I_H(v)\) be the set of colors in \(H\) on edges incident with \(v\), including provisional edges. For
+every real edge \(uv\) of color \(c\), require
+\begin{equation}\label{eq:incidence}
+ I_H(u)\cap I_H(v)=\{c\}\cap H.
+\end{equation}
+
+Properness excludes equal colors on adjacent edges. If distinct edges of the same color in \(H\)
+are at distance two, a middle edge \(uv\) in a shortest path has that color at both of its ends. Its
+own color is different, contradicting \eqref{eq:incidence}. Conversely, a color in the intersection other than the
+color of \(uv\) occurs on two distinct edges separated by \(uv\). Thus the test enforces all restrictions
+up to distance two. A provisional edge ends in a leaf and cannot be a middle edge.
+
+For each port \(p\), store its designated color \(c_p\) and an incidence set \(I_p\) of at most three colors.
+The set contains \(c_p\) and every color in \(I_H\) at the base of \(p\). In an exact computation we can take
+all colors incident with that base. On identifying two ports we require their designated colors
+to agree and apply \eqref{eq:incidence} with the stored sets intersected with \(H\). At a new vertex we assign
+distinct colors to all incident edges. We apply the same intersection test to each newly formed
+edge, including the chord added in a wrap. Old vertices keep their incident colors because each
+replaced port keeps its designated color. A passing test with larger stored sets implies the test
+with the actual incidences.
+
+\subsection{Distances Through the Ports}\label{sec:port-distances}
+Fix the separation parameter \(r\) of \(\rho\). We call an edge of this color a rare edge. Set \(T=r+1\)
+and let \(\cutoff{x}=\min(T,x)\), with \(\cutoff{\infty}=T\). Let \(F\) be the set of real \(\rho\)-edges of a piece. The
+distance \(\delta\) within an open piece is measured in its line graph with the provisional edges included.
+Its metric record is
+\[
+\begin{aligned}
+d(p,q)&=\cutoff{\delta(p,q)},&
+a(p)&=\cutoff{\min_{e\in F}\delta(p,e)},\\
+b(p,q)&=\cutoff{\min_{\substack{e,f\in F\\e\ne f}}\bigl(\delta(p,e)+\delta(q,f)\bigr)}.
+\end{aligned}
+\]
+
+An empty minimum is infinite. The two rare edges in the last minimum are distinct. Here a
+legal coloring of an open piece is a packing coloring of all its real and provisional edges with
+their distances measured in the open piece. For such a coloring, \(b(p,p)=T\) by the triangle
+inequality, so only \(b(p,q)\) for the two different ports needs to be stored. With a single port one
+stores just \(a(p)\). Records can instead contain lower bounds on these truncated values.
+
+For one gluing operation form a weighted graph \(Q\) with a node for each port edge involved.
+Identify the two nodes of each glued pair. Initially keep the output ports as additional nodes
+if they belong to a new vertex. Within each input piece, put a link of weight \(d(p,q)\) between
+different ports. Among the positions at a new vertex the weight is one. A chord of a wrap is
+adjacent to every port position of that wrap, so it supplies links of weight two between opposite
+sides. Equivalently one can keep the chord as a separate node with unit links to the four
+positions. In the compressed form, a rare chord is a singleton family of real edges at distance
+one from all four positions. Let \(D\) denote shortest distances in \(Q\), capped at \(T\).
+
+The real \(\rho\)-edges of each old piece are a family. The rare chord, when present, is an additional
+family. Each port position colored \(\rho\) forms a singleton family while checking validity, with a
+single point at distance zero from itself. A joined port is one such position even though it had
+two copies before gluing. For an old family \(X\), its anchor set \(P_X\) consists of its operand's ports
+and \(a_X(p)\) is that operand's nearest-edge field at \(p\). A singleton port family uses itself as its
+sole anchor with distance zero. A rare chord in the compressed graph uses the four adjacent
+port positions as its anchors with distance one. For a port node \(u\), put
+\[
+ n_X(u)=\cutoff{\min_{p\in P_X}\bigl(D(u,p)+a_X(p)\bigr)}.
+\]
+
+A legal transfer must preserve distance greater than \(r\) for all pairs of distinct edges of color \(\rho\).
+Impose the following tests.
+\begin{alignat}{2}
+ D(p,q)+b(p,q) &> r \qquad &&\text{for the two ports of each old piece,}\label{eq:same-family}\\
+ n_X(u)+n_Y(u) &> r &&\text{for \(X\ne Y\) and every node \(u\) of \(Q\).}\label{eq:other-families}
+\end{alignat}
+An old one-port piece requires no test of type \eqref{eq:same-family}.
+
+Figure~\ref{fig:distance} explains the two terms in \eqref{eq:same-family} when a path between distinct edges of the same
+piece uses both ports.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[gray,rounded corners] (-4,-0.52) rectangle (4,0.56);
+  \foreach \pos/\lab in {-3.38/e,-1.35/p,1.35/q,3.38/f} {
+    \node[circle,draw,inner sep=0pt,minimum size=0.68cm,fill=white] (\lab) at (\pos,0) {\(\lab\)};
+  }
+  \draw[thick] (e)--(p) (q)--(f);
+  \draw[dashed,thick] (p.north) .. controls (-1.35,1.82) and (1.35,1.82) .. (q.north);
+  \node[above] at (0,1.5) {\small length at least \(D(p,q)\)};
+  \node[below] at (0,-0.57) {\small two portions inside the piece: total length at least \(b(p,q)\)};
+\end{tikzpicture}
+\caption{A path in the line graph from \(e\) to \(f\), where the two distinct real edges have color \(\rho\).
+The dashed portion runs from the first exit at \(p\) to the last return at \(q\). Each stroke represents a portion of the path and may
+have several edges.}
+\label{fig:distance}
+\end{figure}
+
+The output records use the restriction of \(D\) to the retained ports. In forming the output
+set of real rare edges, discard the singleton families of the retained ports and keep the singleton
+families of the newly joined ports. At an output port \(u\) the new nearest distance is \(\min_X n_X(u)\)
+over the retained real families, with truncation, taking an empty minimum to be \(T\). At two
+output ports \(u,v\), the new distinct-edge field is the minimum, truncated at \(T\), of
+\[
+\begin{array}{ll}
+ b_X(p,q)+D(u,p)+D(v,q) & \text{for an old two-port family and both orders \((p,q)\),}\\
+ n_X(u)+n_Y(v) & \text{for different real families \(X,Y\).}
+\end{array}
+\]
+A same-anchor contribution from an old family has value at least \(T\), so its omission leaves the
+truncated minimum unchanged.
+
+\begin{lemma}\label{lem:transfer}
+When input metrics are lower bounds and incidence sets are upper bounds, a
+passing transfer yields a legal coloring of the glued piece with the stated output bounds. With
+exact incidence sets and only the uniform cutoff \(T\), these rules are also complete.
+\end{lemma}
+
+\begin{proof}
+In a glued graph a walk in the line graph can pass from one operand to another only at
+an identified port edge. Split the walk at these edges. Each segment inside an operand between
+two ports has length at least its stored port distance, up to truncation. Consecutive edges at a
+new vertex are adjacent in the line graph. It follows that the distances in \(Q\) are lower bounds
+for the corresponding distances in the glued piece.
+
+Consider a path between distinct edges of color \(\rho\). If the edges belong to different families,
+the path passes through a node \(u\) of \(Q\). The two portions ending there have total length at least
+\(n_X(u)+n_Y(u)\), up to truncation. If the edges are real edges of the same operand, an entirely
+internal path already has length greater than \(r\). For a path leaving the operand, take the first
+exit and the last return. If they use the same port, removing the intervening part of the walk
+gives a path inside the operand of no greater length. If the two ports are different, the two
+internal end segments together have length at least \(b(p,q)\), since their internal edges are distinct.
+The portion between the ports has length at least \(D(p,q)\), up to truncation. Conditions \eqref{eq:same-family}
+and \eqref{eq:other-families} therefore exclude every path of length at most \(r\). The tests of Section~\ref{sec:transfer} give the
+required restrictions for the other colors.
+
+For an output port and an internal edge, split a path at its last boundary node before
+the internal edge. This gives the minimum defining the new nearest-edge distance. For two
+distinct internal edges use the last boundary node on each of the two end paths. Inside one old
+family the two edges contribute the old distinct-edge field. If both paths use the same old port,
+their lengths already sum to at least \(T\). For different families the two minima can be taken
+independently. These observations give the claimed lower bounds on the output fields.
+
+With exact input records, every value less than \(T\) in a minimum is attained by walks in the
+indicated pieces or by an adjacency at a new vertex. Concatenating these walks witnesses the
+value in the glued graph. For the two-edge minimum, the edges are distinct by the definition
+of \(b\) or by membership in different families. Conversely every walk of length less than \(T\) admits
+the splitting just described. Larger values do not affect any comparison with \(r=T-1\).
+\end{proof}
+
+\subsection{A Finite Closure Criterion}
+We now determine when a finite collection of boundary states suffices to color every graph
+in a class. For a state with designated color \(c_p\) at \(p\), let \(\epsilon_p=0\) if \(c_p=\rho\) and \(\epsilon_p=1\) otherwise.
+In each of the three lower-bound computations truncate the stored lower bounds further at
+\begin{equation}\label{eq:clip}
+ T-\epsilon_p-\epsilon_q \text{ for }d(p,q),\quad T-\epsilon_p\text{ for }a(p),
+ \quad T-1\text{ for }b(p,q).
+\end{equation}
+
+Taking a minimum with the indicated ceiling can only decrease a distance lower bound. The
+validity argument of Lemma~\ref{lem:transfer} therefore still applies. The tighter truncation is used in the
+lower-bound closure only.
+
+A boundary state consists of the ordered port labels and their metric fields. The group
+\(\operatorname{Sym}(M)\times\operatorname{Sym}(I)\) acts on the ordered port labels while fixing \(\rho\). A state supplies another
+state if, after one palette permutation for the entire port tuple, its specified colors agree, its
+incidence sets restricted to \(H\) are contained in the required sets, and its metric fields are at
+least the required ones. A spectrum is a set of states. A piece realizes a spectrum \(S\) if for each
+state \(s\in S\) there exists a legal coloring of that piece whose port data satisfy \(s\). Distinct states
+can have different witnessing colorings. A spectrum supplies another if each state of the latter
+is supplied by some state of the former.
+
+Allowed incidence sets become smaller and distance lower bounds become larger when a
+stronger state is substituted. The local gluing tests continue to pass, and in the weighted
+model every term being minimized is nondecreasing in the input bounds. Output clipping is
+nondecreasing for fixed designated colors. For a specific tuple of states in a transfer, Section~\ref{sec:port-distances}
+can therefore use one suitable coloring of each operand, with independent palette renamings on
+the different operands before testing the new adjacencies.
+
+For each type and span used by the decomposition, a certificate stores a finite family of
+nonempty representative spectra. The base spectrum must supply one representative in its
+class. For every permitted production and every ordered choice of input representatives, the
+spectrum obtained by enumerating colors and applying \eqref{eq:incidence}--\eqref{eq:clip} must supply at least one
+stored representative in the output class. For each tuple of input states, fix a named representative
+of the first state and enumerate all relative palette permutations of the second state
+when present. At a new vertex or chord, enumerate all colors permitted by the palette. This
+enumeration suffices because all tests commute with a simultaneous global palette permutation.
+
+\begin{lemma}\label{lem:closure}
+Suppose that the elementary piece realizes a representative spectrum and that
+every permitted operation on every ordered tuple of representatives supplies a representative of
+the output class. Then every open piece obtained from the decomposition realizes a representative
+of its class.
+\end{lemma}
+
+\begin{proof}
+Induct on the number of operations in its construction. The assertion for the elementary
+piece is the first hypothesis. At the last operation each operand realizes its representative by
+induction. For each tuple of states used in a passing transfer, choose a witnessing coloring
+on each operand. The operands are disjoint, so we may rename their colors separately before
+gluing them. Lemma~\ref{lem:transfer} gives a witnessing coloring for each state produced by the transfer.
+The resulting spectrum supplies one of the representatives by hypothesis. For each state of this
+representative, select a state supplying it. Its coloring satisfies all the weaker requirements as
+well. This proves the assertion for the output piece.
+\end{proof}
+
+\subsection{Closing at a Vertex of Degree Two}
+Let the two ports be \(p,q\) with colors \(c_p,c_q\), nearest distances \(a_p,a_q\), and distinct-edge field
+\(b=b(p,q)\). To apply \(\op{Close}\), choose the two incident positions at the new vertex with the
+designated colors \(c_p,c_q\). First require \(c_p\ne c_q\) and verify \eqref{eq:incidence} at both joins with the new
+vertex's incidence set \(\{c_p,c_q\}\). In the line graph a link of length one now joins the two previous
+port positions. A passing long-distance test is
+\begin{alignat}{2}
+ b+1 &> r &&\label{eq:close-old}\\
+ \min(a_p,1+a_q) &> r \qquad &&\text{if \(c_p=\rho\),}\label{eq:close-first}\\
+ \min(a_q,1+a_p) &> r &&\text{if \(c_q=\rho\).}\label{eq:close-second}
+\end{alignat}
+
+The first test accounts for a shortcut joining two old real rare edges. The other tests account
+for one of the two joined port edges becoming real and rare. There can be at most one such
+new edge of color \(\rho\) since the two colors differ. A path involving the new adjacency traverses
+it at most once when shortest, so these conditions suffice with lower bounds. With uniformly
+truncated exact states they are also necessary for the specified coloring to close. In that case
+a failed inequality exhibits a pair of rare edges at distance at most \(r\) by the definition of the
+corresponding minimum.
+
+The finite closure criterion includes a terminal check. For each nonpoint representative
+spectrum, at least one state must pass \eqref{eq:incidence} and \eqref{eq:close-old}--\eqref{eq:close-second}. By Lemma~\ref{lem:closure}, each open piece
+then realizes every state in some representative. Choosing a passing state of that representative
+gives a coloring of the closed graph.
